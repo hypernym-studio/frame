@@ -1,3 +1,6 @@
 {
-  "extends": "@hypernym/tsconfig"
+  "extends": "@hypernym/tsconfig",
+  "compilerOptions": {
+    "types": ["node"]
+  }
 }
