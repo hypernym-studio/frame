@@ -17,7 +17,7 @@
 <pre align="center">pnpm add @hypernym/frame</pre>
 
 <p align="center">
-  <sub>Size: <code>~1.05 KB</code> min, <code>~0.60 KB</code> gzip</sub>
+  <sub>Size: <code>~1.04 KB</code> min, <code>~0.60 KB</code> gzip</sub>
 </p>
 
 <br>
@@ -272,6 +272,8 @@ const frame = createFrame({ loop: false })
 
 ## License
 
-Developed in 🇭🇷 Croatia, © Hypernym Studio.
+Developed in 🇭🇷 Croatia.
 
-Released under the [MIT](LICENSE.txt) license.
+Copyright © Ivo Dolenc.
+
+Licensed under the [MIT](LICENSE.txt) License.
