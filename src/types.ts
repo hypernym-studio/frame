@@ -29,4 +29,4 @@ export interface FrameOptions {
   loop?: boolean
 }
 
-export * from '@'
+export * from './index.ts'

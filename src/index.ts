@@ -5,7 +5,7 @@ import type {
   FrameState,
   FrameOptions,
   Frame,
-} from './types'
+} from './types.ts'
 
 /**
  * Creates a universal `frame` manager.
