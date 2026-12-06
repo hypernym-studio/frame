@@ -1,8 +1,7 @@
-import { defineConfig } from '@hypernym/bundler'
+import { defineConfig, type BundlerConfig } from '@hypernym/bundler'
 
-export default defineConfig({
+const config: BundlerConfig = defineConfig({
   entries: [
-    // Main
     { input: './src/index.ts', output: './dist/index.js' },
     { dts: './src/types.ts', output: './dist/index.d.ts' },
     {
@@ -25,4 +24,7 @@ export default defineConfig({
       minify: true,
     },
   ],
+  comments: false,
 })
+
+export { config as default }
