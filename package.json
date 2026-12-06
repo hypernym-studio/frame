@@ -1,7 +1,7 @@
 {
   "name": "@hypernym/frame",
   "version": "0.30.3",
-  "author": "Hypernym Studio",
+  "author": "Ivo Dolenc",
   "description": "Universal Frame Manager.",
   "license": "MIT",
   "repository": {
@@ -52,8 +52,8 @@
     "prepublishOnly": "pnpm run build"
   },
   "peerDependencies": {
-    "@types/node": ">=20.0.0",
-    "typescript": ">=5.0.0"
+    "@types/node": ">=24.0.0",
+    "typescript": ">=6.0.0"
   },
   "peerDependenciesMeta": {
     "@types/node": {
@@ -64,17 +64,17 @@
     }
   },
   "devDependencies": {
-    "@hypernym/bundler": "^0.32.2",
-    "@hypernym/changelog": "^0.3.0",
-    "@hypernym/oxfmt-config": "^0.1.1",
-    "@hypernym/oxlint-config": "^0.1.0",
-    "@hypernym/tsconfig": "^2.7.1",
-    "@types/node": "^25.6.0",
-    "jsdom": "^29.1.1",
-    "oxfmt": "^0.47.0",
-    "oxlint": "^1.62.0",
-    "typescript": "^5.9.3",
-    "vite": "^8.0.10",
-    "vitest": "^4.1.5"
+    "@hypernym/bundler": "^0.40.1",
+    "@hypernym/changelog": "^0.10.1",
+    "@hypernym/oxfmt-config": "^0.10.0",
+    "@hypernym/oxlint-config": "^0.10.0",
+    "@hypernym/tsconfig": "^3.1.0",
+    "@types/node": "^26.6.11",
+    "jsdom": "^31.0.1",
+    "oxfmt": "^0.81.0",
+    "oxlint": "^1.96.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.1",
+    "vitest": "^5.1.2"
   }
 }
