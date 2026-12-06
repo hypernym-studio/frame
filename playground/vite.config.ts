@@ -1,13 +1,7 @@
-import { cwd } from 'node:process'
-import { resolve } from 'node:path'
-import { defineConfig } from 'vite'
+import { defineConfig, type UserConfig } from 'vite'
 
-export default defineConfig({
+const config: UserConfig = defineConfig({
   server: { hmr: false },
-  resolve: {
-    alias: {
-      '@': resolve(cwd(), './src'),
-      '@/*': resolve(cwd(), './src'),
-    },
-  },
 })
+
+export { config as default }
