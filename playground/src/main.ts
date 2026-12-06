@@ -1,4 +1,4 @@
-import { createFrame } from '@'
+import { createFrame } from '../../src/index.ts'
 
 const frame = createFrame()
 
