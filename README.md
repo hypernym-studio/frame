@@ -17,7 +17,7 @@
 <pre align="center">pnpm add @hypernym/frame</pre>
 
 <p align="center">
-  <sub>Size: <code>~1.04 KB</code> min, <code>~0.60 KB</code> gzip</sub>
+  <sub>Size: <code>~1.05 KB</code> min, <code>~0.61 KB</code> gzip</sub>
 </p>
 
 <br>
@@ -149,7 +149,7 @@ frame.state
 
 ## add
 
-- Type: `(process: FrameProcess, options?: FrameProcessOptions): FrameProcess`
+- Type: `(process: FrameProcess, options?: FrameAddOptions): FrameProcess`
 
 Adds a specific process to the frame update cycle.
 
