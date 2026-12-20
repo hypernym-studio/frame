@@ -64,17 +64,17 @@
     }
   },
   "devDependencies": {
-    "@hypernym/bundler": "^0.40.1",
+    "@hypernym/bundler": "^0.40.2",
     "@hypernym/changelog": "^0.10.1",
     "@hypernym/oxfmt-config": "^0.10.0",
     "@hypernym/oxlint-config": "^0.10.0",
     "@hypernym/tsconfig": "^3.1.0",
-    "@types/node": "^26.6.11",
-    "jsdom": "^31.0.1",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.1",
+    "@types/node": "^26.6.12",
+    "jsdom": "^31.3.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.4",
     "vitest": "^5.1.2"
   }
 }
