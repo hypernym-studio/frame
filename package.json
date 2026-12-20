@@ -1,6 +1,6 @@
 {
   "name": "@hypernym/frame",
-  "version": "0.40.0",
+  "version": "0.40.1",
   "author": "Ivo Dolenc",
   "description": "Universal Frame Manager.",
   "license": "MIT",
