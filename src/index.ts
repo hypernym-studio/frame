@@ -1,14 +1,24 @@
 import type {
   FrameProcess,
-  FrameProcessOptions,
+  FrameAddOptions,
   FramePhase,
   FrameState,
   FrameOptions,
   Frame,
 } from './types.ts'
 
+const { min, max } = Math
+
+const noop: () => void = () => {}
+
+const defaultState = (): FrameState => ({
+  delta: 0,
+  timestamp: 0,
+  isRunning: false,
+})
+
 /**
- * Creates a universal `frame` manager.
+ * Creates a universal `Frame` manager.
  *
  * @example
  *
@@ -17,9 +27,9 @@ import type {
  *
  * const frame = createFrame()
  *
- * const process = frame.add((state) => console.log(state), { loop: true }) // Adds the process
+ * const process = frame.add((state) => console.log(state), { loop: true }) // Adds the process to the `Frame` manager
  *
- * frame.delete(process) // Deletes a specific process
+ * frame.delete(process) // Deletes a specific process from the `Frame` manager
  *
  * frame.add((state) => console.log(state), { phase: 1 }) // Adds the process to a specific phase (default is 0)
  *
@@ -45,11 +55,6 @@ export function createFrame(options: FrameOptions = {}): Frame {
   let isScheduled = false
   let runNextFrame = false
 
-  const defaultState = (): FrameState => ({
-    delta: 0,
-    timestamp: 0,
-    isRunning: false,
-  })
   let state: FrameState = defaultState()
 
   const createPhase = (): FramePhase => {
@@ -62,7 +67,7 @@ export function createFrame(options: FrameOptions = {}): Frame {
     const runProcess = (process: FrameProcess): void => {
       if (allowLoop && loops.has(process)) {
         runNextFrame = true
-        phase.schedule(process, { loop: true })
+        phase.schedule(process, true)
       }
       process(state)
     }
@@ -70,7 +75,8 @@ export function createFrame(options: FrameOptions = {}): Frame {
     const phase: FramePhase = {
       schedule(
         process: FrameProcess,
-        { loop, immediate }: FrameProcessOptions = {},
+        loop?: boolean,
+        immediate?: boolean,
       ): FrameProcess {
         const queue = immediate && isRunning ? thisFrame : nextFrame
         const isLoop = allowLoop && loop
@@ -124,7 +130,7 @@ export function createFrame(options: FrameOptions = {}): Frame {
 
     state.delta = useDefaultDelta
       ? 1000 / 60
-      : Math.min(Math.max(now - state.timestamp, 1), maxDelta)
+      : min(max(now - state.timestamp, 1), maxDelta)
 
     state.timestamp = now
     state.isRunning = true
@@ -139,9 +145,10 @@ export function createFrame(options: FrameOptions = {}): Frame {
   return {
     add(
       process: FrameProcess,
-      { phase = 0, ...opts }: FrameProcessOptions = {},
+      options?: FrameAddOptions | undefined,
     ): FrameProcess {
-      if (!scheduler) return () => {}
+      if (!scheduler) return noop
+      const phase = options?.phase ?? 0
       let p = phases.get(phase)
       if (!p) {
         order.push(phase)
@@ -150,9 +157,9 @@ export function createFrame(options: FrameOptions = {}): Frame {
         phases.set(phase, p)
       }
       if (!state.isRunning) scheduleFrame()
-      return p.schedule(process, opts)
+      return p.schedule(process, options?.loop, options?.immediate)
     },
-    delete(process?: FrameProcess): void {
+    delete(process?: FrameProcess | undefined): void {
       if (arguments.length) {
         if (process) phases.forEach((p) => p.delete(process))
         return
