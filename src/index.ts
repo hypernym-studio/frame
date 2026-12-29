@@ -38,19 +38,25 @@ const defaultState = (): FrameState => ({
  *
  * @see [Repository](https://github.com/hypernym-studio/frame)
  */
-export function createFrame(options: FrameOptions = {}): Frame {
+export function createFrame<T extends number = number>(
+  options: FrameOptions<T> = {},
+): Frame<T> {
   let {
     scheduler = typeof window !== 'undefined'
       ? requestAnimationFrame
       : undefined,
     loop: allowLoop = true,
+    defaultPhase = 0,
+    phases: strictPhases,
   } = options
 
   let order: number[] = []
   const phases = new Map<number, FramePhase>()
   let loops = new WeakSet<FrameProcess>()
+  const isStrict = !!strictPhases?.length
 
   const maxDelta = 40
+  const defaultDelta = 1000 / 60
   let useDefaultDelta = true
   let isScheduled = false
   let runNextFrame = false
@@ -64,15 +70,7 @@ export function createFrame(options: FrameOptions = {}): Frame {
     let isRunning = false
     let flushNextFrame = false
 
-    const runProcess = (process: FrameProcess): void => {
-      if (allowLoop && loops.has(process)) {
-        runNextFrame = true
-        phase.schedule(process, true)
-      }
-      process(state)
-    }
-
-    const phase: FramePhase = {
+    return {
       schedule(
         process: FrameProcess,
         loop?: boolean,
@@ -97,13 +95,21 @@ export function createFrame(options: FrameOptions = {}): Frame {
         const prevFrame = thisFrame
         thisFrame = nextFrame
         nextFrame = prevFrame
-        thisFrame.forEach(runProcess)
+
+        for (const process of thisFrame) {
+          if (allowLoop && loops.has(process)) {
+            runNextFrame = true
+            this.schedule(process, true)
+          }
+          process(state)
+        }
+
         thisFrame.clear()
         isRunning = false
 
         if (flushNextFrame) {
           flushNextFrame = false
-          phase.run()
+          this.run()
         }
       },
       delete(process: FrameProcess): void {
@@ -112,8 +118,22 @@ export function createFrame(options: FrameOptions = {}): Frame {
         nextFrame.delete(process)
       },
     }
+  }
 
-    return phase
+  const initPhase = (id: number): FramePhase => {
+    let p = phases.get(id)
+    if (!p) {
+      order.push(id)
+      order.sort((a, b) => a - b)
+      p = createPhase()
+      phases.set(id, p)
+    }
+    return p
+  }
+
+  const getStrictPhase = (id: number): FramePhase => {
+    if (!strictPhases!.includes(id as T)) id = defaultPhase
+    return phases.get(id)!
   }
 
   const scheduleFrame = (): void => {
@@ -129,12 +149,12 @@ export function createFrame(options: FrameOptions = {}): Frame {
     const now = performance.now()
 
     state.delta = useDefaultDelta
-      ? 1000 / 60
+      ? defaultDelta
       : min(max(now - state.timestamp, 1), maxDelta)
 
     state.timestamp = now
     state.isRunning = true
-    order.forEach((p) => phases.get(p)?.run())
+    for (const id of order) phases.get(id)!.run()
     state.isRunning = false
 
     useDefaultDelta = !runNextFrame
@@ -142,26 +162,23 @@ export function createFrame(options: FrameOptions = {}): Frame {
     if (runNextFrame) scheduleFrame()
   }
 
+  if (isStrict) for (const id of strictPhases) initPhase(id)
+  else initPhase(defaultPhase)
+
   return {
     add(
       process: FrameProcess,
-      options?: FrameAddOptions | undefined,
+      options?: FrameAddOptions<T> | undefined,
     ): FrameProcess {
       if (!scheduler) return noop
-      const phase = options?.phase ?? 0
-      let p = phases.get(phase)
-      if (!p) {
-        order.push(phase)
-        order.sort((a, b) => a - b)
-        p = createPhase()
-        phases.set(phase, p)
-      }
+      const id = options?.phase ?? defaultPhase
+      const p = isStrict ? getStrictPhase(id) : initPhase(id)
       if (!state.isRunning) scheduleFrame()
       return p.schedule(process, options?.loop, options?.immediate)
     },
     delete(process?: FrameProcess | undefined): void {
       if (arguments.length) {
-        if (process) phases.forEach((p) => p.delete(process))
+        if (process) for (const phase of phases.values()) phase.delete(process)
         return
       }
       phases.clear()
