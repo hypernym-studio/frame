@@ -17,7 +17,7 @@
 <pre align="center">pnpm add @hypernym/frame</pre>
 
 <p align="center">
-  <sub>Size: <code>~1.05 KB</code> min, <code>~0.61 KB</code> gzip</sub>
+  <sub>Size: <code>~1.21 KB</code> min, <code>~0.70 KB</code> gzip</sub>
 </p>
 
 <br>
@@ -268,6 +268,98 @@ Specifies global looping across all processes.
 import { createFrame } from '@hypernym/frame'
 
 const frame = createFrame({ loop: false })
+```
+
+### defaultPhase
+
+- Type: `number`
+- Default: `0`
+
+Specifies the default frame phase to which all processes are assigned if no phase is explicitly defined during addition.
+
+```ts
+import { createFrame } from '@hypernym/frame'
+
+const frame = createFrame({ defaultPhase: 3 }) // Defines phase `3` as the default frame phase
+
+frame.add(process) // Adds the process to the new default phase `3`
+```
+
+### phases
+
+- Type: `number[]`
+- Default: `undefined`
+
+Specifies a strict list of phases with automatic type inference.
+
+When defined, only those custom phases will be accepted during addition. For example, if the entered value is not predefined within the phases array, a type error will be thrown, and the process will be assigned to the default phase.
+
+```ts
+import { createFrame } from '@hypernym/frame'
+
+const frame = createFrame({ phases: [-20, -10, 0, 10, 20] }) // Defines strict custom phases
+
+frame.add(process, { phase: -13 }) // Throws a type error because `-13` is not a valid value, and adds the process to the default phase
+
+frame.add(process, { phase: -10 }) // Adds the `process` to strict phase `-10`
+```
+
+This is completely type-safe and super flexible, meaning that the phases can be easily expanded or reduced at any time by adding or removing numbers from the array.
+
+Here is an example of how a strict frame manager can be defined:
+
+```ts
+import { createFrame } from '@hypernym/frame'
+
+/**
+ * Phases order:
+ * - `0` - Setup (compute)
+ * - `10` - Read (read)
+ * - `20` - Update (compute)
+ * - `30` - Render (write)
+ */
+const frame = createFrame({ phases: [0, 10, 20, 30] }) // Defines strict custom phases
+```
+
+Leaving space between phases allows for subsequent additions (optional):
+
+```ts
+import { createFrame } from '@hypernym/frame'
+
+/**
+ * Phases order:
+ * - `0` - Setup (compute)
+ * - `10` - Read (read)
+ * - `19` - Pre:Update (compute)
+ * - `20` - Update (compute)
+ * - `21` - Post:Update (compute)
+ * - `29` - Pre:Render (write)
+ * - `30` - Render (write)
+ * - `31` - Post:Render (write)
+ */
+const frame = createFrame({ phases: [0, 10, 19, 20, 21, 29, 30, 31] }) // Defines strict custom phases
+```
+
+It is also possible to use type helpers to easily manage various object options.
+
+```ts
+import {
+  createFrame,
+  type FramePhases,
+  type FrameAddOptions,
+} from '@hypernym/frame'
+
+type Phases = FramePhases<0, 10, 20> // Defines a reusable type helper
+
+const frame = createFrame({ phases: [0, 10, 20] }) // Defines strict custom phases
+
+const options10: FrameAddOptions<Phases> = { phase: 10 } // Defines custom options with strict types
+
+frame.add(process10, options10) // Adds the `process10` to strict phase `10`
+
+const options20: FrameAddOptions<Phases> = { phase: 20, loop: true } // Defines custom options with strict types
+
+frame.add(process20, options20) // Adds the `process20` to strict phase `20` and loops it
 ```
 
 ## License
