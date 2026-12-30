@@ -345,21 +345,22 @@ It is also possible to use type helpers to easily manage various object options.
 ```ts
 import {
   createFrame,
-  type FramePhases,
+  type FramePhaseIds,
   type FrameAddOptions,
+  type Frame,
 } from '@hypernym/frame'
 
-type Phases = FramePhases<0, 10, 20> // Defines a reusable type helper
+type FramePhases = FramePhaseIds<[0, 10, 20]> // Defines a reusable type helper
 
-const frame = createFrame({ phases: [0, 10, 20] }) // Defines strict custom phases
+const frame: Frame<FramePhases> = createFrame({ phases: [0, 10, 20] }) // Defines strict custom phases
 
-const options10: FrameAddOptions<Phases> = { phase: 10 } // Defines custom options with strict types
+const options10: FrameAddOptions<FramePhases> = { phase: 10 } // Defines custom options with strict types
 
 frame.add(process10, options10) // Adds the `process10` to strict phase `10`
 
-const options20: FrameAddOptions<Phases> = { phase: 20, loop: true } // Defines custom options with strict types
+const options20: FrameAddOptions<FramePhases> = { phase: 20, loop: true } // Defines custom options with strict types
 
-frame.add(process20, options20) // Adds the `process20` to strict phase `20` and loops it
+frame.add(process20, options20) // Adds the `process20` to strict phase `20` and enables looping
 ```
 
 ## License
