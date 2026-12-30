@@ -10,13 +10,13 @@ export interface FramePhase {
   delete(process: FrameProcess): void
 }
 
-export type FramePhases<T extends number = 0> = T
+export type FramePhaseIds<T extends number[] = [0]> = [...T]
 
-export interface FrameAddOptions<T extends number = number> {
+export interface FrameAddOptions<P extends number[] = number[]> {
   /**
    * @default 0
    */
-  phase?: ([T] extends [never] ? number : T) | undefined
+  phase?: (P extends [] ? number[] : P)[number] | undefined
   /**
    * @default undefined
    */
@@ -33,7 +33,7 @@ export interface FrameState {
   isRunning: boolean
 }
 
-export interface FrameOptions<T extends number = number> {
+export interface FrameOptions<P extends number[] = number[]> {
   /**
    * @default requestAnimationFrame
    */
@@ -49,13 +49,13 @@ export interface FrameOptions<T extends number = number> {
   /**
    * @default undefined
    */
-  phases?: ([T] extends [never] ? number[] : T[]) | undefined
+  phases?: [...P] | undefined
 }
 
-export interface Frame<T extends number = number> {
+export interface Frame<P extends number[] = number[]> {
   add(
     process: FrameProcess,
-    options?: FrameAddOptions<T> | undefined,
+    options?: FrameAddOptions<P> | undefined,
   ): FrameProcess
   delete(process?: FrameProcess | undefined): void
   get state(): Readonly<FrameState>

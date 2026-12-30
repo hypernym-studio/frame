@@ -27,7 +27,7 @@ const defaultState = (): FrameState => ({
  *
  * const frame = createFrame()
  *
- * const process = frame.add((state) => console.log(state), { loop: true }) // Adds the process to the `Frame` manager
+ * const process = frame.add((state) => console.log(state), { loop: true }) // Adds the process to the `Frame` manager and enables looping
  *
  * frame.delete(process) // Deletes a specific process from the `Frame` manager
  *
@@ -38,9 +38,9 @@ const defaultState = (): FrameState => ({
  *
  * @see [Repository](https://github.com/hypernym-studio/frame)
  */
-export function createFrame<T extends number = number>(
-  options: FrameOptions<T> = {},
-): Frame<T> {
+export function createFrame<P extends number[] = number[]>(
+  options: FrameOptions<P> = {},
+): Frame<P> {
   let {
     scheduler = typeof window !== 'undefined'
       ? requestAnimationFrame
@@ -132,7 +132,7 @@ export function createFrame<T extends number = number>(
   }
 
   const getStrictPhase = (id: number): FramePhase => {
-    if (!strictPhases!.includes(id as T)) id = defaultPhase
+    if (!strictPhases!.includes(id)) id = defaultPhase
     return phases.get(id)!
   }
 
@@ -168,7 +168,7 @@ export function createFrame<T extends number = number>(
   return {
     add(
       process: FrameProcess,
-      options?: FrameAddOptions<T> | undefined,
+      options?: FrameAddOptions<P> | undefined,
     ): FrameProcess {
       if (!scheduler) return noop
       const id = options?.phase ?? defaultPhase
